@@ -8,6 +8,7 @@ VIDEO_DIR="$HOME/Videos/Wallpapers"
 CACHE_DIR="/tmp/hypr-mpv_tmp"
 SOCKET_PATH="/tmp/mpv-socket"
 OUTPUT_NAME="DP-1"
+UWU_SHELL="${UWU_SHELL:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/scripts/UwU-shell}"
 
 BASE_OPTS="--no-config --hwdec=auto --panscan=1 volume=40 input-ipc-server=$SOCKET_PATH"
 
@@ -22,7 +23,7 @@ get_media_type() {
     esac
 }
 
-# Browse folders and select a file using wofi.
+# Browse folders and select a file using Quickshell dmenu.
 # Modes: playlist, video, media, any.
 browse_files() {
     local root_dir="$1"
@@ -137,7 +138,7 @@ browse_files() {
         done
 
         if ! selected=$(printf '%s\n' "${entries[@]}" |
-            wofi --dmenu --insensitive --prompt "Browse: $current_dir"); then
+            "$UWU_SHELL" --dmenu --prompt "Browse: $current_dir"); then
             return 1
         fi
 
@@ -151,7 +152,7 @@ browse_files() {
                 current_dir=$(dirname -- "$current_dir")
                 ;;
             "Enter Path Manually")
-                if ! selected=$(wofi --dmenu --insensitive --prompt "Enter full file path"); then
+                if ! selected=$("$UWU_SHELL" --dmenu --prompt "Enter full file path"); then
                     return 1
                 fi
                 [[ -n "$selected" ]] || return 1
@@ -251,7 +252,7 @@ choose_from_menu() {
     while true; do
         if ! choice=$(printf '%s\n' \
             'Playlist' 'Video' 'Explorer Path' 'Input Path Manual' |
-            wofi --dmenu --insensitive --prompt 'Select source'); then
+            "$UWU_SHELL" --dmenu --prompt 'Select source'); then
             return 1
         fi
 
@@ -286,7 +287,7 @@ choose_from_menu() {
                 fi
                 ;;
             'Input Path Manual')
-                if ! selected_file=$(wofi --dmenu --insensitive --prompt 'Enter full file path'); then
+                if ! selected_file=$("$UWU_SHELL" --dmenu --prompt 'Enter full file path'); then
                     return 1
                 fi
                 [[ -n "$selected_file" ]] || return 1

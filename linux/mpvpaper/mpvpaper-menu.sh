@@ -3,13 +3,14 @@
 set -euo pipefail
 
 readonly MPV_SOCKET="${MPV_SOCKET:-/tmp/mpv-socket}"
+readonly UWU_SHELL="${UWU_SHELL:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/scripts/UwU-shell}"
 readonly SCALE_FILTER_LABEL="wofi-scale"
 readonly FLIP_FILTER_LABEL="wofi-flip"
 
 require_dependencies() {
     local dependency
 
-    for dependency in jq socat wofi; do
+    for dependency in jq socat qs "$UWU_SHELL"; do
         if ! command -v "$dependency" >/dev/null 2>&1; then
             printf 'Missing dependency: %s\n' "$dependency" >&2
             exit 1
@@ -81,7 +82,11 @@ menu_select() {
     local prompt="$1"
     shift
 
-    printf '%s\n' "$@" | wofi --dmenu --insensitive --prompt "$prompt"
+    printf '%s\n' "$@" | "$UWU_SHELL" --dmenu --prompt "$prompt" --no-custom
+}
+
+menu_input() {
+    "$UWU_SHELL" --dmenu --prompt "$1" </dev/null
 }
 
 format_time() {
@@ -199,7 +204,7 @@ select_playlist_item() {
 add_video() {
     local path count
 
-    path=$(menu_select 'Enter Video Path or URL' '') || return 0
+    path=$(menu_input 'Enter Video Path or URL') || return 0
     [[ -n "$path" ]] || return 0
 
     if [[ "$path" == '~/'* ]]; then
@@ -310,7 +315,7 @@ set_colors() {
 read_color_value() {
     local name="$1" value
 
-    value=$(menu_select "$name (-100 to 100)" '') || return 1
+    value=$(menu_input "$name (-100 to 100)") || return 1
 
     if [[ ! "$value" =~ ^-?(100|[1-9]?[0-9])$ ]]; then
         printf 'Invalid %s value: expected an integer from -100 to 100.\n' "$name" >&2

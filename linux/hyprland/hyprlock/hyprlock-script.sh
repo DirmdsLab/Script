@@ -29,6 +29,7 @@ VIDEO_DIR="$HOME/Videos/Wallpapers"
 TMP_DIR="/tmp/hypr-mpv_tmp"
 LOG="/tmp/lockscreenstyle.log"
 IPC_SOCKET="/tmp/mpvlock-socket"
+UWU_SHELL="${UWU_SHELL:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/scripts/UwU-shell}"
 
 VIDEO=""
 SKIP_EFFECTS=false
@@ -125,9 +126,8 @@ else
     # Display video selector.
     if ! MENU=$(
         printf '%s\n' "${DISPLAY_LABELS[@]}" |
-            wofi \
+            "$UWU_SHELL" \
                 --dmenu \
-                --insensitive \
                 --prompt "Select Video Wallpaper"
     ); then
         exit 0
@@ -243,7 +243,7 @@ if [[ "$SKIP_EFFECTS" == false ]]; then
 
         if ! CHOICE=$(
             printf "%b" "$MENU" |
-                wofi \
+                "$UWU_SHELL" \
                     --dmenu \
                     --prompt "Select Effects"
         ); then
